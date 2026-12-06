@@ -104,6 +104,18 @@
 <div id="member-dashboard" style="display:none;">
   <h2>Welcome to your Luvanta Dashboard ❤️</h2>
   <h3>Your Profile</h3>
+  <h4>Profile Photo</h4>
+
+<input type="file" id="profile-photo" accept="image/*">
+
+<button type="button" id="upload-photo-button">
+  Upload Photo
+</button>
+
+<p id="photo-message"></p>
+
+<img id="profile-photo-preview"
+     style="width:120px; height:120px; object-fit:cover; border-radius:50%; display:none;">
   <h4>Edit Your Profile</h4>
 
 <form id="profile-edit-form">
@@ -189,6 +201,62 @@
   await loadProfile(user.id);
 });
     
+    document.getElementById("upload-photo-button").addEventListener("click", async function() {
+  const message = document.getElementById("photo-message");
+  const file = document.getElementById("profile-photo").files[0];
+
+  if (!file) {
+    message.textContent = "Please select a photo first.";
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    message.textContent = "Please select an image.";
+    return;
+  }
+
+  const { data: { user }, error: userError } = await client.auth.getUser();
+
+  if (userError || !user) {
+    message.textContent = "Please sign in first.";
+    return;
+  }
+
+  message.textContent = "Uploading photo...";
+
+  const filePath = user.id + "/" + Date.now() + "-" + file.name;
+
+  const { error } = await client.storage
+    .from("profile-photos")
+    .upload(filePath, file);
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  const { data } = client.storage
+    .from("profile-photos")
+    .getPublicUrl(filePath);
+
+  const photoUrl = data.publicUrl;
+
+  const { error: updateError } = await client
+    .from("profiles")
+    .update({ profile_photo_url: photoUrl })
+    .eq("id", user.id);
+
+  if (updateError) {
+    message.textContent = updateError.message;
+    return;
+  }
+
+  const preview = document.getElementById("profile-photo-preview");
+  preview.src = photoUrl;
+  preview.style.display = "block";
+
+  message.textContent = "Your profile photo has been uploaded!";
+});
     document.getElementById("signup-form").addEventListener("submit", async function(event) {
       event.preventDefault();
 
