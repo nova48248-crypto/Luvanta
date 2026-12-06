@@ -4,52 +4,149 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Luvanta — Meet Beyond Borders</title>
+  <title>Luvanta - Meet Beyond Borders</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      padding: 25px 16px;
       min-height: 100vh;
       font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #18052e, #50105f, #a52b78);
+      background: linear-gradient(135deg,#18052e,#50105f,#a52b78);
       color: white;
       display: flex;
-      align-items: center;
       justify-content: center;
-      padding: 24px;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255,255,255,.10);
+      padding: 25px;
+      border-radius: 20px;
+    }
+    h1 {
       text-align: center;
-    }
-    main { max-width: 480px; }
-    .logo {
-      font-size: 44px;
-      font-weight: bold;
-      letter-spacing: 2px;
       color: #ffb4e5;
+      margin-bottom: 5px;
     }
-    .heart { color: #ff5caf; }
-    h1 { font-size: 32px; }
-    p { color: #f2dcef; line-height: 1.7; }
-    button {
-      background: linear-gradient(90deg, #ff5caf, #a855f7);
-      color: white;
+    .tagline {
+      text-align: center;
+      margin-top: 0;
+      color: #f2dcef;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 14px;
+      margin: 8px 0;
       border: 0;
-      border-radius: 30px;
-      padding: 15px 32px;
+      border-radius: 9px;
       font-size: 16px;
+    }
+    button {
+      background: linear-gradient(90deg,#ff5caf,#a855f7);
+      color: white;
       font-weight: bold;
-      margin-top: 18px;
+      cursor: pointer;
+    }
+    label { display: block; margin-top: 10px; }
+    #message {
+      text-align: center;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
     }
   </style>
 </head>
 <body>
-  <main>
-    <div class="logo">LUVANTA<span class="heart">♥</span></div>
-    <h1>Meet Beyond Borders</h1>
-    <p>Discover meaningful connections across the world.</p>
-    <button onclick="alert('Welcome to Luvanta! Registration is coming soon.')">
-      Join Luvanta
-    </button>
-    <p>Where hearts connect, worldwide.</p>
-  </main>
+  <div class="container">
+    <h1>LUVANTA ♥</h1>
+    <p class="tagline">Meet Beyond Borders</p>
+
+    <h2>Create your account</h2>
+
+    <form id="signup-form">
+      <input id="first_name" type="text" placeholder="First name" required>
+      <input id="email" type="email" placeholder="Email address" required>
+      <input id="password" type="password" placeholder="Password (at least 8 characters)" minlength="8" required>
+
+      <label>Date of birth</label>
+      <input id="dob" type="date" required>
+
+      <label>Gender</label>
+      <select id="gender" required>
+        <option value="">Select gender</option>
+        <option value="Woman">Woman</option>
+        <option value="Man">Man</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <input id="country" type="text" placeholder="Country" required>
+      <input id="city" type="text" placeholder="City">
+
+      <button id="signup-button" type="submit">Join Luvanta</button>
+    </form>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://vbmnrelvdwmaeokwpocz.supabase.co/rest/v1/";
+    const SUPABASE_KEY = "sb_publishable_bD0bN6c2Ihjy_BkgB_7bVw_JK4lLBe0";
+
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    document.getElementById("signup-form").addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const message = document.getElementById("message");
+      const button = document.getElementById("signup-button");
+
+      const firstName = document.getElementById("first_name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const dob = document.getElementById("dob").value;
+      const gender = document.getElementById("gender").value;
+      const country = document.getElementById("country").value.trim();
+      const city = document.getElementById("city").value.trim();
+
+      if (new Date(dob) > new Date(new Date().setFullYear(new Date().getFullYear() - 18))) {
+        message.textContent = "You must be at least 18 years old to join Luvanta.";
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Creating account...";
+      message.textContent = "";
+
+      const { data, error } = await client.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+          data: {
+            first_name: firstName,
+            date_of_birth: dob,
+            gender: gender,
+            country: country,
+            city: city
+          }
+        }
+      });
+
+      button.disabled = false;
+      button.textContent = "Join Luvanta";
+
+      if (error) {
+        message.textContent = error.message;
+        return;
+      }
+
+      message.textContent = "Welcome to Luvanta! Please check your email for a verification link before signing in.";
+      document.getElementById("signup-form").reset();
+    });
+  </script>
 </body>
 </html>
