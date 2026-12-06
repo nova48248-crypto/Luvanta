@@ -104,6 +104,23 @@
 <div id="member-dashboard" style="display:none;">
   <h2>Welcome to your Luvanta Dashboard ❤️</h2>
   <h3>Your Profile</h3>
+  <h4>Edit Your Profile</h4>
+
+<form id="profile-edit-form">
+  <input id="edit-first-name" type="text" placeholder="First name" required>
+
+  <input id="edit-gender" type="text" placeholder="Gender">
+
+  <input id="edit-country" type="text" placeholder="Country">
+
+  <input id="edit-city" type="text" placeholder="City">
+
+  <textarea id="edit-bio" placeholder="Tell us about yourself"></textarea>
+
+  <button type="submit">Save Profile</button>
+</form>
+
+<p id="profile-message"></p>
 
 <p>First name: <span id="profile-first-name"></span></p>
 <p>Gender: <span id="profile-gender"></span></p>
@@ -142,7 +159,36 @@
   document.getElementById("profile-city").textContent = data.city || "";
   document.getElementById("profile-bio").textContent = data.bio || "";
 }
-  
+  document.getElementById("profile-edit-form").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const message = document.getElementById("profile-message");
+  message.textContent = "Saving profile...";
+
+  const { data: { user }, error: userError } = await client.auth.getUser();
+
+  if (userError || !user) {
+    message.textContent = "Please sign in again.";
+    return;
+  }
+
+  const { error } = await client.from("profiles").update({
+    first_name: document.getElementById("edit-first-name").value.trim(),
+    gender: document.getElementById("edit-gender").value.trim(),
+    country: document.getElementById("edit-country").value.trim(),
+    city: document.getElementById("edit-city").value.trim(),
+    bio: document.getElementById("edit-bio").value.trim()
+  }).eq("id", user.id);
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "Your profile has been saved!";
+  await loadProfile(user.id);
+});
+    
     document.getElementById("signup-form").addEventListener("submit", async function(event) {
       event.preventDefault();
 
