@@ -103,6 +103,13 @@
 
 <div id="member-dashboard" style="display:none;">
   <h2>Welcome to your Luvanta Dashboard ❤️</h2>
+  <h3>Your Profile</h3>
+
+<p>First name: <span id="profile-first-name"></span></p>
+<p>Gender: <span id="profile-gender"></span></p>
+<p>Country: <span id="profile-country"></span></p>
+<p>City: <span id="profile-city"></span></p>
+<p>Bio: <span id="profile-bio"></span></p>
   <p>You are successfully signed in.</p>
   <p id="member-email"></p>
   <button id="logout-button" type="button">Sign Out</button>
@@ -117,6 +124,24 @@
       SUPABASE_URL,
       SUPABASE_KEY
     );
+    async function loadProfile(userId) {
+  const { data, error } = await client
+    .from("profiles")
+    .select("first_name, gender, country, city, bio")
+    .eq("id", userId)
+    .single();
+
+  if (error) {
+    console.log(error.message);
+    return;
+  }
+
+  document.getElementById("profile-first-name").textContent = data.first_name || "";
+  document.getElementById("profile-gender").textContent = data.gender || "";
+  document.getElementById("profile-country").textContent = data.country || "";
+  document.getElementById("profile-city").textContent = data.city || "";
+  document.getElementById("profile-bio").textContent = data.bio || "";
+}
   
     document.getElementById("signup-form").addEventListener("submit", async function(event) {
       event.preventDefault();
@@ -189,6 +214,7 @@
   message.textContent = "Welcome back to Luvanta!";
 document.getElementById("member-dashboard").style.display = "block";
 document.getElementById("member-email").textContent = "Signed in as: " + data.user.email;
+   await loadProfile(data.user.id); 
 document.getElementById("login-form").style.display = "none";
     document.getElementById("signup-form").style.display = "none";
 });
@@ -213,6 +239,8 @@ document.getElementById("login-form").style.display = "none";
     document.getElementById("member-dashboard").style.display = "block";
     document.getElementById("member-email").textContent =
       "Signed in as: " + session.user.email;
+    await loadProfile(session.user.id);
+    
 
     document.getElementById("signup-form").style.display = "none";
     document.getElementById("login-form").style.display = "none";
