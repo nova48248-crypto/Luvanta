@@ -98,6 +98,14 @@
 </form>
 
 <p id="login-message"></p>
+    <hr>
+
+<div id="member-dashboard" style="display:none;">
+  <h2>Welcome to your Luvanta Dashboard ❤️</h2>
+  <p>You are successfully signed in.</p>
+  <p id="member-email"></p>
+  <button id="logout-button" type="button">Sign Out</button>
+</div>
   </div>
   
   <script>
@@ -178,6 +186,9 @@
   }
 
   message.textContent = "Welcome back to Luvanta!";
+document.getElementById("member-dashboard").style.display = "block";
+document.getElementById("member-email").textContent = "Signed in as: " + data.user.email;
+document.getElementById("login-form").style.display = "none";
 });
 </script>
 </body>
