@@ -153,10 +153,11 @@
       SUPABASE_URL,
       SUPABASE_KEY
     );
-    async function loadProfile(userId) {
+    
+async function loadProfile(userId) {
   const { data, error } = await client
     .from("profiles")
-    .select("first_name, gender, country, city, bio")
+    .select("first_name, gender, country, city, bio, profile_photo_url")
     .eq("id", userId)
     .single();
 
@@ -170,7 +171,23 @@
   document.getElementById("profile-country").textContent = data.country || "";
   document.getElementById("profile-city").textContent = data.city || "";
   document.getElementById("profile-bio").textContent = data.bio || "";
+
+  document.getElementById("edit-first-name").value = data.first_name || "";
+  document.getElementById("edit-gender").value = data.gender || "";
+  document.getElementById("edit-country").value = data.country || "";
+  document.getElementById("edit-city").value = data.city || "";
+  document.getElementById("edit-bio").value = data.bio || "";
+
+  const preview = document.getElementById("profile-photo-preview");
+
+  if (data.profile_photo_url) {
+    preview.src = data.profile_photo_url;
+    preview.style.display = "block";
+  } else {
+    preview.style.display = "none";
+  }
 }
+    
   document.getElementById("profile-edit-form").addEventListener("submit", async function(event) {
   event.preventDefault();
 
