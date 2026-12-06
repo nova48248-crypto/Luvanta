@@ -191,5 +191,17 @@ document.getElementById("member-email").textContent = "Signed in as: " + data.us
 document.getElementById("login-form").style.display = "none";
 });
 </script>
+  document.getElementById("logout-button").addEventListener("click", async function() {
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  document.getElementById("member-dashboard").style.display = "none";
+  document.getElementById("login-form").style.display = "block";
+  document.getElementById("login-message").textContent = "You have signed out.";
+});
 </body>
 </html>
