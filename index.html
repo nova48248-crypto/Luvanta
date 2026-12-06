@@ -205,6 +205,25 @@ document.getElementById("login-form").style.display = "none";
       document.getElementById("signup-form").style.display = "block";
   document.getElementById("login-message").textContent = "You have signed out.";
 });
+    async function restoreLogin() {
+  const { data } = await client.auth.getSession();
+  const session = data.session;
+
+  if (session) {
+    document.getElementById("member-dashboard").style.display = "block";
+    document.getElementById("member-email").textContent =
+      "Signed in as: " + session.user.email;
+
+    document.getElementById("signup-form").style.display = "none";
+    document.getElementById("login-form").style.display = "none";
+  } else {
+    document.getElementById("member-dashboard").style.display = "none";
+    document.getElementById("signup-form").style.display = "block";
+    document.getElementById("login-form").style.display = "block";
+  }
+}
+
+restoreLogin();
 </script>
   
 </body>
