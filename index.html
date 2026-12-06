@@ -98,12 +98,6 @@
 </form>
 
 <p id="login-message"></p>
-  
-<div id="member-dashboard" style="display:none;">
-  <h2>Welcome to Luvanta!</h2>
-  <p id="member-email"></p>
-  <button id="logout-button">Log Out</button>
-</div>
     
     <hr>
 
@@ -197,6 +191,7 @@ document.getElementById("signup-form").style.display = "block";
 document.getElementById("member-dashboard").style.display = "block";
 document.getElementById("member-email").textContent = "Signed in as: " + data.user.email;
 document.getElementById("login-form").style.display = "none";
+    document.getElementById("signup-form").style.display = "none";
 });
     document.getElementById("logout-button").addEventListener("click", async function() {
   const { error } = await client.auth.signOut();
