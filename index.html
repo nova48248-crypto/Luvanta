@@ -175,12 +175,13 @@
     id="search-age"
     placeholder="Search by age"
   >
-
-  <select id="search-gender">
-    <option value="">All genders</option>
-    <option value="Male">Male</option>
-    <option value="Female">Female</option>
-  </select>
+<select id="search-gender">
+  <option value="">All genders</option>
+  <option value="Woman">Woman</option>
+  <option value="Man">Man</option>
+  <option value="Other">Other</option>
+</select>
+  
 
   <button type="button" id="search-members-button">
     Search Members
@@ -237,7 +238,77 @@ async function loadProfile(userId) {
   }
 }
     
-  document.getElementById("profile-edit-form").addEventListener("submit", async function(event) {
+async function searchMembers() {
+  const results = document.getElementById("members-results");
+
+  results.textContent = "Searching members...";
+
+  const country = document.getElementById("search-country").value.trim();
+  const city = document.getElementById("search-city").value.trim();
+  const age = document.getElementById("search-age").value;
+  const gender = document.getElementById("search-gender").value;
+
+  let query = client
+    .from("profiles")
+    .select("id, first_name, gender, country, city, bio, profile_photo_url");
+
+  if (country) query = query.ilike("country", `%${country}%`);
+  if (city) query = query.ilike("city", `%${city}%`);
+  if (gender) query = query.eq("gender", gender);
+
+  const { data, error } = await query;
+
+  if (error) {
+    results.textContent = "Search error: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    results.textContent = "No members found.";
+    return;
+  }
+
+  results.innerHTML = "";
+
+  data.forEach(member => {
+    const card = document.createElement("div");
+    card.style.padding = "15px";
+    card.style.margin = "12px 0";
+    card.style.background = "rgba(255,255,255,0.12)";
+    card.style.borderRadius = "12px";
+
+    const name = document.createElement("h3");
+    name.textContent = member.first_name || "Luvanta Member";
+    card.appendChild(name);
+
+    const details = document.createElement("p");
+    details.textContent =
+      [member.gender, member.city, member.country].filter(Boolean).join(" • ");
+    card.appendChild(details);
+
+    if (member.bio) {
+      const bio = document.createElement("p");
+      bio.textContent = member.bio;
+      card.appendChild(bio);
+    }
+
+    if (member.profile_photo_url) {
+      const photo = document.createElement("img");
+      photo.src = member.profile_photo_url;
+      photo.style.width = "100px";
+      photo.style.height = "100px";
+      photo.style.objectFit = "cover";
+      photo.style.borderRadius = "50%";
+      card.appendChild(photo);
+    }
+
+    results.appendChild(card);
+  });
+}
+
+document.getElementById("search-members-button")
+  .addEventListener("click", searchMembers);
+    document.getElementById("profile-edit-form").addEventListener("submit", async function(event) {
   event.preventDefault();
 
   const message = document.getElementById("profile-message");
