@@ -255,12 +255,43 @@ let query = client
     .select("id, first_name, gender, country, city, bio, profile_photo_url")
     .neq("id", user.id);
 
-  if (country) query = query.ilike("country", `%${country}%`);
-  if (city) query = query.ilike("city", `%${city}%`);
-  if (gender) query = query.eq("gender", gender);
+  
+if (country) query = query.ilike("country", `%${country}%`);
+if (city) query = query.ilike("city", `%${city}%`);
+if (gender) query = query.eq("gender", gender);
 
-  const { data, error } = await query;
+if (age) {
+  const selectedAge = Number(age);
 
+  if (!Number.isInteger(selectedAge) || selectedAge < 18 || selectedAge > 100) {
+    results.textContent = "Please enter an age between 18 and 100.";
+    return;
+  }
+
+  const { data: ageMatches, error: ageError } = await client.rpc(
+    "search_members_by_age",
+    {
+      min_age: selectedAge,
+      max_age: selectedAge
+    }
+  );
+
+  if (ageError) {
+    results.textContent = "Age search error: " + ageError.message;
+    return;
+  }
+
+  const matchingIds = (ageMatches || []).map(member => member.member_id);
+
+  if (matchingIds.length === 0) {
+    results.textContent = "No members found at that age.";
+    return;
+  }
+
+  query = query.in("id", matchingIds);
+}
+
+const { data, error } = await query;
   if (error) {
     results.textContent = "Search error: " + error.message;
     return;
