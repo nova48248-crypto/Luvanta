@@ -248,9 +248,12 @@ async function searchMembers() {
   const age = document.getElementById("search-age").value;
   const gender = document.getElementById("search-gender").value;
 
-  let query = client
+  const { data: { user } } = await client.auth.getUser();
+
+let query = client
     .from("profiles")
-    .select("id, first_name, gender, country, city, bio, profile_photo_url");
+    .select("id, first_name, gender, country, city, bio, profile_photo_url")
+    .neq("id", user.id);
 
   if (country) query = query.ilike("country", `%${country}%`);
   if (city) query = query.ilike("city", `%${city}%`);
